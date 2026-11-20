@@ -11,177 +11,9 @@ import '../audit_log/audit_log_repository.dart';
 class UserManagementRepository {
   final SupabaseClient _client;
   final AuditLogRepository _auditRepo;
-  static const String _prefKey = 'sikadercantik_users_cache';
+  static const String _prefKey = 'sikadercantik_users_cache_v2';
 
   UserManagementRepository(this._client, this._auditRepo);
-
-  static final List<Profile> _defaultUsers = [
-    Profile(
-      id: 'usr-001',
-      fullName: 'dr. H. Hendro Sutrisno, M.Kes',
-      role: 'superadmin',
-      phoneNumber: '0812-2334-4550',
-      email: 'superadmin@dinkes-banyumas.go.id',
-      posyanduName: 'Dinas Kesehatan Kab. Banyumas',
-      villageName: 'Kabupaten Banyumas',
-      isActive: true,
-      createdAt: DateTime.now().subtract(const Duration(days: 90)),
-    ),
-    Profile(
-      id: 'usr-002',
-      fullName: 'dr. Rian Firmansyah',
-      role: 'admin',
-      phoneNumber: '0813-9988-7766',
-      email: 'admin.gumelar@dinkes.id',
-      posyanduName: 'Puskesmas Gumelar',
-      villageName: 'Gumelar',
-      isActive: true,
-      createdAt: DateTime.now().subtract(const Duration(days: 60)),
-    ),
-    Profile(
-      id: 'usr-003',
-      fullName: 'Bidan Retno Palupi, S.Tr.Keb',
-      role: 'admin',
-      phoneNumber: '0812-7890-4433',
-      email: 'retno.palupi@dinkes.id',
-      posyanduName: 'Puskesmas Gumelar (Promkes)',
-      villageName: 'Gumelar',
-      isActive: true,
-      createdAt: DateTime.now().subtract(const Duration(days: 50)),
-    ),
-    Profile(
-      id: 'usr-004',
-      fullName: 'Sri Hartati, A.Md.Keb',
-      role: 'kader',
-      phoneNumber: '0821-5566-7788',
-      email: 'srihartati@posyandu.id',
-      posyanduName: 'Posyandu Bina Laju Sejahtera 1',
-      villageName: 'Gumelar',
-      isActive: true,
-      createdAt: DateTime.now().subtract(const Duration(days: 45)),
-    ),
-    Profile(
-      id: 'usr-005',
-      fullName: 'Tasirem',
-      role: 'kader',
-      phoneNumber: '0813-2745-8225',
-      email: 'tasirem@posyandu.id',
-      posyanduName: 'Posyandu Bina Sejahtera 1',
-      villageName: 'Cilangkap',
-      isActive: true,
-      createdAt: DateTime.now().subtract(const Duration(days: 40)),
-    ),
-    Profile(
-      id: 'usr-006',
-      fullName: 'Siti Aminah, S.Pd',
-      role: 'kader',
-      phoneNumber: '0857-1234-5678',
-      email: 'siti.aminah@posyandu.id',
-      posyanduName: 'Posyandu Bina Sejahtera 2',
-      villageName: 'Cilangkap',
-      isActive: true,
-      createdAt: DateTime.now().subtract(const Duration(days: 35)),
-    ),
-    Profile(
-      id: 'usr-007',
-      fullName: 'Winarsih',
-      role: 'kader',
-      phoneNumber: '0857-1213-5929',
-      email: 'winarsih@posyandu.id',
-      posyanduName: 'Posyandu Melati',
-      villageName: 'Cihonje',
-      isActive: true,
-      createdAt: DateTime.now().subtract(const Duration(days: 30)),
-    ),
-    Profile(
-      id: 'usr-008',
-      fullName: 'Endang Wahyuningsih',
-      role: 'kader',
-      phoneNumber: '0813-2233-4411',
-      email: 'endang.wahyu@posyandu.id',
-      posyanduName: 'Posyandu Dahlia 1',
-      villageName: 'Cihonje',
-      isActive: true,
-      createdAt: DateTime.now().subtract(const Duration(days: 28)),
-    ),
-    Profile(
-      id: 'usr-009',
-      fullName: 'Sri Setiowati',
-      role: 'kader',
-      phoneNumber: '0852-2677-5619',
-      email: 'sri.setiowati@posyandu.id',
-      posyanduName: 'Posyandu Jatiwaluyo',
-      villageName: 'Paningkaban',
-      isActive: true,
-      createdAt: DateTime.now().subtract(const Duration(days: 25)),
-    ),
-    Profile(
-      id: 'usr-010',
-      fullName: 'Warsiyati',
-      role: 'kader',
-      phoneNumber: '0852-2709-8055',
-      email: 'warsiyati@posyandu.id',
-      posyanduName: 'Posyandu Taman Sari',
-      villageName: 'Kedungurang',
-      isActive: true,
-      createdAt: DateTime.now().subtract(const Duration(days: 22)),
-    ),
-    Profile(
-      id: 'usr-011',
-      fullName: 'Erni Wahyuningsih',
-      role: 'kader',
-      phoneNumber: '0815-4714-4210',
-      email: 'erni.wahyu@posyandu.id',
-      posyanduName: 'Posyandu Tunas Bangsa 1',
-      villageName: 'Gancang',
-      isActive: true,
-      createdAt: DateTime.now().subtract(const Duration(days: 20)),
-    ),
-    Profile(
-      id: 'usr-012',
-      fullName: 'Asmiyah',
-      role: 'kader',
-      phoneNumber: '0812-1096-7851',
-      email: 'asmiyah@posyandu.id',
-      posyanduName: 'Posyandu Balita Rahayu 1',
-      villageName: 'Tlaga',
-      isActive: true,
-      createdAt: DateTime.now().subtract(const Duration(days: 18)),
-    ),
-    Profile(
-      id: 'usr-013',
-      fullName: 'Titin Kurniasih',
-      role: 'kader',
-      phoneNumber: '0823-1635-8226',
-      email: 'titin.kurnia@posyandu.id',
-      posyanduName: 'Posyandu Budi Asih',
-      villageName: 'Samudra Kulon',
-      isActive: true,
-      createdAt: DateTime.now().subtract(const Duration(days: 15)),
-    ),
-    Profile(
-      id: 'usr-014',
-      fullName: 'Tri Retnowati',
-      role: 'kader',
-      phoneNumber: '0858-7788-9900',
-      email: 'retno.karang@posyandu.id',
-      posyanduName: 'Posyandu Sari Asih',
-      villageName: 'Karangkemojing',
-      isActive: true,
-      createdAt: DateTime.now().subtract(const Duration(days: 12)),
-    ),
-    Profile(
-      id: 'usr-015',
-      fullName: 'Siti Maryam',
-      role: 'kader',
-      phoneNumber: '0813-2981-1340',
-      email: 'siti.maryam@posyandu.id',
-      posyanduName: 'Posyandu Harapan Bangsa 1',
-      villageName: 'Samudra',
-      isActive: true,
-      createdAt: DateTime.now().subtract(const Duration(days: 10)),
-    ),
-  ];
 
   Future<List<Profile>> getAllUsers() async {
     try {
@@ -191,7 +23,7 @@ class UserManagementRepository {
         role,
         posyandu_id,
         phone_number,
-        avatar_url,
+        username,
         created_at,
         posyandus (
           id,
@@ -208,33 +40,21 @@ class UserManagementRepository {
       ''').order('role').order('full_name');
 
       final list = (response as List).map((item) {
-        return Profile.fromMap(Map<String, dynamic>.from(item));
+        final map = Map<String, dynamic>.from(item);
+        final username = map['username']?.toString();
+        final derivedEmail = (username != null && username.isNotEmpty)
+            ? (username.contains('@') ? username : '$username@sikatik.id')
+            : null;
+        return Profile.fromMap(map, email: derivedEmail);
       }).toList();
 
-      if (list.isNotEmpty) {
-        // Merge remote profiles with rich default users so every village has represented cadres
-        final existingNames = list.map((u) => u.fullName.toLowerCase().trim()).toSet();
-        final existingIds = list.map((u) => u.id).toSet();
-        final combined = [...list];
-        for (var du in _defaultUsers) {
-          if (!existingNames.contains(du.fullName.toLowerCase().trim()) && !existingIds.contains(du.id)) {
-            combined.add(du);
-          }
-        }
-        await _saveToLocalCache(combined);
-        return combined;
-      }
+      await _saveToLocalCache(list);
+      return list;
     } catch (e) {
       debugPrint('UserManagementRepository: remote fetch fallback: $e');
     }
 
-    final localList = await _loadFromLocalCache();
-    if (localList.length >= _defaultUsers.length) {
-      return localList;
-    }
-
-    await _saveToLocalCache(_defaultUsers);
-    return _defaultUsers;
+    return await _loadFromLocalCache();
   }
 
   Future<void> createUser({

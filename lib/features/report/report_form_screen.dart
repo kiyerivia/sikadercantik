@@ -261,20 +261,7 @@ List<CitizenSuggestion> extractCitizenSuggestions({
     }
   }
 
-  // 1. Initial starter defaults
-  for (var d in _getDefaultInitialHouseEntries()) {
-    addOrUpdate(
-      d.kkNameController.text,
-      d.nikController.text,
-      d.rtRwController.text,
-      rt: d.rtController.text,
-      rw: d.rwController.text,
-      village: d.villageName,
-      posyandu: d.posyanduName,
-    );
-  }
-
-  // 2. Parsed table house entries
+  // 1. Parsed table house entries
   for (var h in houseEntries) {
     addOrUpdate(
       h.kkNameController.text,
@@ -1731,11 +1718,7 @@ class ReportFormScreen extends HookConsumerWidget {
         combined,
         breedingPlaces: breedingPlacesAsync.value,
       );
-      if (parsed.isNotEmpty) {
-        houseEntries.value = parsed;
-      } else {
-        houseEntries.value = _getDefaultInitialHouseEntries();
-      }
+      houseEntries.value = parsed;
       return null;
     }, [myReportsAsync.value, allReportsAsync.value, breedingPlacesAsync.value, initialReport, copyFromReport]);
 
@@ -3943,7 +3926,9 @@ class ReportFormScreen extends HookConsumerWidget {
                                       padding: const EdgeInsets.all(24.0),
                                       child: Center(
                                         child: Text(
-                                          'Tidak ada data rumah yang sesuai dengan filter Desa / Posyandu atau pencarian.',
+                                          houseEntries.value.isEmpty
+                                              ? 'Belum ada data pemeriksaan rumah.'
+                                              : 'Tidak ada data rumah yang sesuai dengan filter Desa / Posyandu atau pencarian.',
                                           style: GoogleFonts.outfit(
                                             fontSize: 13,
                                             color: Colors.grey[600],
@@ -6439,10 +6424,7 @@ List<HouseReportEntry> _parseHouseEntriesFromReports(
   }
 
   if (uniqueEntriesByKk.isEmpty) {
-    return _getDefaultInitialHouseEntries(
-      defaultVillage: fallbackVillage,
-      defaultPosyandu: fallbackPosyandu,
-    );
+    return [];
   }
 
   final result = uniqueEntriesByKk.values.toList();
@@ -6454,65 +6436,4 @@ List<HouseReportEntry> _parseHouseEntriesFromReports(
   });
 
   return result;
-}
-
-List<HouseReportEntry> _getDefaultInitialHouseEntries({
-  DateTime? defaultDate,
-  String? defaultVillage,
-  String? defaultPosyandu,
-}) {
-  final now = defaultDate ?? DateTime.now();
-  final vName = defaultVillage ?? 'Gumelar';
-  final pName = defaultPosyandu ?? 'Posyandu Bina Laju Sejahtera 4';
-
-  final e1 = HouseReportEntry(
-    isPositive: false,
-    reportDate: now,
-    villageName: vName,
-    posyanduName: pName,
-  );
-  e1.nikController.text = '3302011205850001';
-  e1.kkNameController.text = 'Eko Setyo';
-  e1.rtController.text = '09';
-  e1.rwController.text = '03';
-  e1.rtRwController.text = '09/03';
-
-  final e2 = HouseReportEntry(
-    isPositive: true,
-    reportDate: now,
-    villageName: vName,
-    posyanduName: pName,
-  );
-  e2.nikController.text = '3302012408800002';
-  e2.kkNameController.text = 'Budi Santoso';
-  e2.rtController.text = '02';
-  e2.rwController.text = '01';
-  e2.rtRwController.text = '02/01';
-  e2.positivePlacesCountController.text = '1';
-
-  final e3 = HouseReportEntry(
-    isPositive: false,
-    reportDate: now,
-    villageName: vName,
-    posyanduName: pName,
-  );
-  e3.nikController.text = '3302011503780003';
-  e3.kkNameController.text = 'Ahmad Dahlan';
-  e3.rtController.text = '05';
-  e3.rwController.text = '02';
-  e3.rtRwController.text = '05/02';
-
-  final e4 = HouseReportEntry(
-    isPositive: false,
-    reportDate: now,
-    villageName: vName,
-    posyanduName: pName,
-  );
-  e4.nikController.text = '3302015809960004';
-  e4.kkNameController.text = 'Rindy Astuti';
-  e4.rtController.text = '02';
-  e4.rwController.text = '03';
-  e4.rtRwController.text = '02/03';
-
-  return [e1, e2, e3, e4];
 }
