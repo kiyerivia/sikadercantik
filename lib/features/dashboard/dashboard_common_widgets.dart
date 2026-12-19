@@ -1105,126 +1105,15 @@ class _BarChartDetailItem {
   });
 }
 
-List<_BarChartDetailItem> _computeBarMonthlyItems(List<Report> reports) {
+List<_BarChartDetailItem> _computeBarGroupedItems(
+  List<Report> reports,
+  String Function(Report) groupKey,
+) {
   if (reports.isEmpty) return [];
 
   final Map<String, List<Report>> grouped = {};
   for (final r in reports) {
-    final key =
-        '${r.reportDate.year}-${r.reportDate.month.toString().padLeft(2, '0')}';
-    grouped.putIfAbsent(key, () => []).add(r);
-  }
-
-  const monthNames = [
-    '',
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'Mei',
-    'Jun',
-    'Jul',
-    'Agt',
-    'Sep',
-    'Okt',
-    'Nov',
-    'Des'
-  ];
-  const fullMonthNames = [
-    '',
-    'Januari',
-    'Februari',
-    'Maret',
-    'April',
-    'Mei',
-    'Juni',
-    'Juli',
-    'Agustus',
-    'September',
-    'Oktober',
-    'November',
-    'Desember'
-  ];
-
-  final sortedKeys = grouped.keys.toList()..sort();
-
-  if (sortedKeys.length == 1) {
-    final Map<String, List<Report>> dayGrouped = {};
-    for (final r in reports) {
-      final dayKey =
-          '${r.reportDate.year}-${r.reportDate.month.toString().padLeft(2, '0')}-${r.reportDate.day.toString().padLeft(2, '0')}';
-      dayGrouped.putIfAbsent(dayKey, () => []).add(r);
-    }
-    final sortedDays = dayGrouped.keys.toList()..sort();
-    return sortedDays.map((dKey) {
-      final parts = dKey.split('-');
-      final day = int.parse(parts[2]);
-      final month = int.parse(parts[1]);
-      int inspected = 0;
-      int positive = 0;
-      for (final r in dayGrouped[dKey]!) {
-        inspected += r.housesInspected;
-        positive += r.housesPositive;
-      }
-      final free = (inspected - positive).clamp(0, inspected);
-      final abj = inspected > 0 ? (free / inspected * 100) : 100.0;
-      return _BarChartDetailItem(
-        key: dKey,
-        label: '$day ${monthNames[month]}',
-        fullLabel: '$day ${fullMonthNames[month]} ${parts[0]}',
-        inspected: inspected,
-        positive: positive,
-        free: free,
-        abj: abj,
-      );
-    }).toList();
-  }
-
-  final bool hasMultipleYears =
-      sortedKeys.map((k) => k.split('-')[0]).toSet().length > 1;
-
-  return sortedKeys.map((key) {
-    final parts = key.split('-');
-    final year = int.parse(parts[0]);
-    final month = int.parse(parts[1]);
-
-    int inspected = 0;
-    int positive = 0;
-    for (final r in grouped[key]!) {
-      inspected += r.housesInspected;
-      positive += r.housesPositive;
-    }
-    final free = (inspected - positive).clamp(0, inspected);
-    final abj = inspected > 0 ? (free / inspected * 100) : 100.0;
-
-    final shortYear =
-        year.toString().length >= 4 ? year.toString().substring(2) : '$year';
-    final label =
-        hasMultipleYears ? "${monthNames[month]} '$shortYear" : monthNames[month];
-
-    return _BarChartDetailItem(
-      key: key,
-      label: label,
-      fullLabel: '${fullMonthNames[month]} $year',
-      inspected: inspected,
-      positive: positive,
-      free: free,
-      abj: abj,
-    );
-  }).toList();
-}
-
-List<_BarChartDetailItem> _computeBarPosyanduItems(List<Report> reports) {
-  if (reports.isEmpty) return [];
-
-  final Map<String, List<Report>> grouped = {};
-  for (final r in reports) {
-    final pName = (r.posyanduName != null && r.posyanduName!.trim().isNotEmpty)
-        ? r.posyanduName!.trim()
-        : (r.villageName != null && r.villageName!.trim().isNotEmpty
-            ? r.villageName!.trim()
-            : 'Posyandu Lainnya');
-    grouped.putIfAbsent(pName, () => []).add(r);
+    grouped.putIfAbsent(groupKey(r), () => []).add(r);
   }
 
   final sortedNames = grouped.keys.toList()..sort();
@@ -1280,7 +1169,7 @@ class _KaderDetailedBarChartCardState
   ];
 
   bool _isAbjMode = false; // false = Jumlah Rumah, true = Nilai ABJ %
-  bool _groupByPosyandu = false; // false = Bulanan, true = Per Posyandu
+  bool _groupByPosyandu = false; // false = Per Desa, true = Per Posyandu
   int _selectedYear = 0; // 0 = Semua Tahun
   int _selectedMonth = 0; // 0 = Semua Bulan
   bool _showTable = false; // Toggle view table
@@ -1358,8 +1247,20 @@ class _KaderDetailedBarChartCardState
             return matchYear && matchMonth;
           }).toList();
 
-          final monthlyItems = _computeBarMonthlyItems(filteredReports);
-          final posyanduItems = _computeBarPosyanduItems(filteredReports);
+          final villageItems = _computeBarGroupedItems(
+            filteredReports,
+            (r) => (r.villageName != null && r.villageName!.trim().isNotEmpty)
+                ? r.villageName!.trim()
+                : 'Desa Lainnya',
+          );
+          final posyanduItems = _computeBarGroupedItems(
+            filteredReports,
+            (r) => (r.posyanduName != null && r.posyanduName!.trim().isNotEmpty)
+                ? r.posyanduName!.trim()
+                : (r.villageName != null && r.villageName!.trim().isNotEmpty
+                    ? r.villageName!.trim()
+                    : 'Posyandu Lainnya'),
+          );
           final allPosyandus = reports
               .map((r) => (r.posyanduName != null && r.posyanduName!.trim().isNotEmpty)
                   ? r.posyanduName!.trim()
@@ -1371,7 +1272,7 @@ class _KaderDetailedBarChartCardState
 
           final items = (_groupByPosyandu && hasMultiplePosyandus)
               ? posyanduItems
-              : monthlyItems;
+              : villageItems;
 
           int totalInspected = 0;
           int totalPositive = 0;
@@ -1697,7 +1598,7 @@ class _KaderDetailedBarChartCardState
             if (hasMultiplePosyandus) ...[
               ChoiceChip(
                 label: Text(
-                  'Per Periode',
+                  'Per Desa',
                   style: GoogleFonts.outfit(
                     fontSize: 10.5,
                     fontWeight: !_groupByPosyandu
@@ -2621,13 +2522,13 @@ class _KaderDetailedBarChartCardState
             headingRowHeight: 38,
             dataRowMinHeight: 36,
             dataRowMaxHeight: 38,
-            columns: const [
-              DataColumn(label: Text('Periode/Wilayah')),
-              DataColumn(label: Text('Diperiksa'), numeric: true),
-              DataColumn(label: Text('Bebas Jentik'), numeric: true),
-              DataColumn(label: Text('Positif Jentik'), numeric: true),
-              DataColumn(label: Text('ABJ (%)'), numeric: true),
-              DataColumn(label: Text('Status')),
+            columns: [
+              DataColumn(label: Text(_groupByPosyandu ? 'Posyandu' : 'Desa')),
+              const DataColumn(label: Text('Diperiksa'), numeric: true),
+              const DataColumn(label: Text('Bebas Jentik'), numeric: true),
+              const DataColumn(label: Text('Positif Jentik'), numeric: true),
+              const DataColumn(label: Text('ABJ (%)'), numeric: true),
+              const DataColumn(label: Text('Status')),
             ],
             rows: [
               ...items.map((it) {
